@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Score Percent Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    input, select {
+      padding: 12px;
+      font-size: 16px;
+      margin-bottom: 10px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      border-radius: 6px;
+      border: none;
+      margin-bottom: 10px;
+    }
+
+    #addBtn {
+      background-color: #007bff;
+      color: white;
+    }
+
+    #resetBtn {
+      background-color: #d9534f;
+      color: white;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+
+    th {
+      background: #f0f0f0;
+    }
+
+    td input, td select {
+      width: 100%;
+      padding: 6px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Score Percent Calculator</h2>
+
+<input id="scoreInput" type="number" placeholder="Enter score only" />
+<button id="addBtn" onclick="addEntry()">Add Entry</button>
+<button id="resetBtn" onclick="resetAll()">Reset</button>
+
+<div id="results"></div>
+
+<script>
+  let entries = [];
+
+  function addEntry() {
+    const score = parseFloat(document.getElementById("scoreInput").value);
+    if (isNaN(score)) return;
+
+    entries.push({ players: 6, score });
+    document.getElementById("scoreInput").value = "";
+    updateTable();
+  }
+
+  function updateTable() {
+    entries.forEach(entry => {
+      entry.percent = calculatePercent(entry.players, entry.score);
+    });
+
+    // *** CHANGED TO DESCENDING ORDER ***
+    entries.sort((a, b) => b.percent - a.percent);
+
+    let html = `
+      <table>
+        <tr>
+          <th>Players</th>
+          <th>Score</th>
+          <th>Percent</th>
+        </tr>
+    `;
+
+    entries.forEach((entry, index) => {
+      html += `
+        <tr>
+          <td>
+            <select onchange="updatePlayers(${index}, this.value)">
+              <option value="6" ${entry.players === 6 ? "selected" : ""}>6 players</option>
+              <option value="4" ${entry.players === 4 ? "selected" : ""}>4 players</option>
+            </select>
+          </td>
+          <td>
+            <input type="number" value="${entry.score}" onchange="updateScore(${index}, this.value)" />
+          </td>
+          <td>${entry.percent.toFixed(2)}%</td>
+        </tr>
+      `;
+    });
+
+    html += "</table>";
+    document.getElementById("results").innerHTML = html;
+  }
+
+  function calculatePercent(players, score) {
+    const divisor = players === 4 ? 650 : 500;
+    return (score / divisor) * 100;
+  }
+
+  function updatePlayers(index, value) {
+    entries[index].players = parseInt(value);
+    updateTable();
+  }
+
+  function updateScore(index, value) {
+    entries[index].score = parseFloat(value);
+    updateTable();
+  }
+
+  function resetAll() {
+    entries = [];
+    document.getElementById("results").innerHTML = "";
+    document.getElementById("scoreInput").value = "";
+  }
+</script>
+
+</body>
+</html>
