@@ -63,7 +63,14 @@
     td input, td select {
       width: 100%;
       padding: 6px;
-      font-size: 14px;
+      font-size: 24px;
+    }
+
+    /* NEW — Makes Percent column match the other two columns */
+    td.percentCell {
+      font-size: 24px;
+      text-align: center;
+      font-family: Arial, sans-serif;
     }
   </style>
 </head>
@@ -94,7 +101,6 @@
       entry.percent = calculatePercent(entry.players, entry.score);
     });
 
-    // *** CHANGED TO DESCENDING ORDER ***
     entries.sort((a, b) => b.percent - a.percent);
 
     let html = `
@@ -118,7 +124,7 @@
           <td>
             <input type="number" value="${entry.score}" onchange="updateScore(${index}, this.value)" />
           </td>
-          <td>${entry.percent.toFixed(2)}%</td>
+          <td class="percentCell">${entry.percent.toFixed(2)}%</td>
         </tr>
       `;
     });
